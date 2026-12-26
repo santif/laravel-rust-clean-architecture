@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="686" viewBox="0 0 1200 686" role="img" aria-labelledby="title desc">
+  <title id="title">Dependencies across the three crates</title>
+  <desc id="desc">The Laravel app calls application use cases and implements their ports. Commands and queries both use domain types. The domain depends directly on jiff alone. Presentation maps validation errors to field messages.</desc>
+  <style>
+    text { font-family: Inter, Arial, sans-serif; font-size: 18px; fill: #344971; }
+    .heading { font-weight: 700; font-size: 27px; fill: #132656; }
+    .label { font-size: 20px; font-weight: 700; fill: #132656; }
+    .code { font-size: 17px; font-family: 'DejaVu Sans Mono', monospace; fill: #132656; }
+    .note { font-size: 16px; fill: #2246b8; font-weight: 600; }
+    .tag { font-size: 15px; letter-spacing: 1.5px; font-weight: 700; fill: #2246b8; }
+  </style>
+  <rect width="1200" height="686" fill="#e6ecf5"/>
+  <text x="40" y="52" class="heading">Source dependencies</text>
+  <text x="1054" y="51" class="tag" text-anchor="middle">THREE RUST CRATES</text>
+  <rect x="40" y="80" width="1120" height="151" rx="8" fill="#fff"/>
+  <path d="M40 88q0 -8 8 -8h1104q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="66" y="120" class="label">app  /  Presentation</text>
+  <text x="66" y="160" class="code">src/http  ·  resources/js</text>
+  <text x="66" y="192">Handlers, validation messages and Inertia views</text>
+  <path d="M596 108l0 98" stroke="#d3deec" stroke-width="1.5"/>
+  <text x="628" y="120" class="label">app  /  Infrastructure</text>
+  <text x="628" y="157" class="code">DatabaseClaims  ·  DatabaseClaimQueries</text>
+  <text x="628" y="192">Clock, exchange rates, Laravel events and listeners</text>
+  <path d="M166 239v42" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M159 279h14l-7 10Z" fill="#2246b8"/>
+  <text x="183" y="269" class="note">calls use cases</text>
+  <path d="M704 239v42" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M697 279h14l-7 10Z" fill="#2246b8"/>
+  <text x="721" y="269" class="note">implements ports</text>
+  <rect x="88" y="297" width="1024" height="177" rx="8" fill="#fff"/>
+  <path d="M88 305q0 -8 8 -8h1008q8 0 8 8Z" fill="#f8d970"/>
+  <text x="114" y="336" class="label">application  /  Commands</text>
+  <text x="114" y="373" class="code">SubmitClaim  ·  ReviewClaim</text>
+  <text x="114" y="407" class="code">ClaimStore  ·  Clock  ·  ExchangeRates</text>
+  <text x="114" y="441">SubmitClaim forwards validation errors.</text>
+  <path d="M596 323l0 125" stroke="#d3deec" stroke-width="1.5"/>
+  <text x="622" y="336" class="label">application  /  Queries</text>
+  <text x="622" y="373" class="code">ListMyClaims  ·  ListPendingReviews</text>
+  <text x="622" y="407" class="code">GetClaimDetails  ·  ClaimQueries</text>
+  <text x="622" y="441">Use cases return lists or a single detail model.</text>
+  <path d="M211 482v42" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M204 522h14l-7 10Z" fill="#2246b8"/>
+  <text x="228" y="512" class="note">runs workflows</text>
+  <path d="M704 482v42" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M697 522h14l-7 10Z" fill="#2246b8"/>
+  <text x="721" y="512" class="note">uses types and review rules</text>
+  <rect x="140" y="540" width="920" height="111" rx="8" fill="#fff"/>
+  <path d="M140 548q0 -8 8 -8h904q8 0 8 8Z" fill="#9ee1c3"/>
+  <text x="166" y="582" class="label">domain  /  Claim states, values and rules</text>
+  <text x="1034" y="582" class="note" text-anchor="end">Direct dependency · jiff</text>
+  <text x="166" y="620" class="code">validate  ·  value  ·  assess  ·  approve  ·  reject  ·  reviewable_by</text>
+  <path d="M40 201H18V594H124" fill="none" stroke="#2246b8" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <path d="M122 587v14l10 -7Z" fill="#2246b8"/>
+  <text x="31" y="579" class="note">types</text>
+</svg>

@@ -1,0 +1,122 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wdth.css';
+
+@source '../js';
+
+@source not '../../src';
+@source not '../../storage';
+@source not '../../target';
+
+/*
+ * The palette comes from carbonless multi-part forms: a white original, and canary, green and pink copies,
+ * all of them written in blue carbon ink. The colour of a copy tells the state of a claim.
+ */
+@theme {
+    --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-desk: #dfe5ee;
+    --color-sheet: #ffffff;
+    --color-rule: #c3ccdc;
+    --color-ink: #1d2757;
+    --color-ink-soft: #55608a;
+    --color-carbon: #2c3fb1;
+    --color-carbon-deep: #1f2e8a;
+    --color-carbon-copy: #cfd8f3;
+    --color-canary: #f8e27f;
+    --color-green-copy: #b5e2c6;
+    --color-pink-copy: #f6bfcb;
+    --color-alert: #b3173f;
+}
+
+@layer base {
+    body {
+        @apply bg-desk font-sans text-ink antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h1,
+    h2 {
+        font-stretch: 112%;
+    }
+
+    th,
+    dt,
+    label {
+        font-stretch: 88%;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-carbon);
+        outline-offset: 2px;
+    }
+
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    /* The line where the stub tears off: the holes show the desk behind the paper. */
+    .perforated {
+        position: relative;
+    }
+
+    .perforated::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 -4px;
+        height: 8px;
+        background: radial-gradient(circle at center, var(--color-desk) 3.5px, transparent 4px) center / 16px 8px
+            repeat-x;
+    }
+
+    @media (min-width: 64rem) {
+        .perforated::after {
+            inset: 0 -4px 0 auto;
+            width: 8px;
+            height: auto;
+            background-size: 8px 16px;
+            background-repeat: repeat-y;
+        }
+    }
+
+    .field {
+        @apply w-full border border-rule bg-sheet px-3 py-2 text-ink placeholder:text-ink-soft/70;
+        border-radius: 3px;
+    }
+
+    select.field {
+        @apply appearance-none pr-9;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%2355608a' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+        background-position: right 0.8rem center;
+        background-repeat: no-repeat;
+        background-size: 0.7rem;
+    }
+
+    input.field,
+    select.field {
+        height: 2.625rem;
+    }
+
+    .field:focus {
+        @apply border-carbon outline-2 outline-carbon;
+        outline-offset: -1px;
+    }
+
+    .field[aria-invalid='true'] {
+        @apply border-alert;
+    }
+
+    .button {
+        @apply inline-flex items-center justify-center px-4 py-2 font-semibold disabled:opacity-60;
+        border-radius: 3px;
+    }
+
+    .button-primary {
+        @apply bg-carbon text-white hover:bg-carbon-deep;
+    }
+
+    .button-plain {
+        @apply border border-carbon text-carbon hover:bg-carbon/8;
+    }
+}

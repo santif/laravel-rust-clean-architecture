@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="778" viewBox="0 0 1200 778" role="img" aria-labelledby="title desc">
+  <title id="title">Reading claims for Inertia</title>
+  <desc id="desc">The list queries project summaries directly from ORM rows. The scoped detail query rebuilds a claim and evaluates review permission. Presentation maps results to Inertia props and access errors to HTTP responses.</desc>
+  <style>
+    text { font-family: Inter, Arial, sans-serif; font-size: 18px; fill: #344971; }
+    .heading { font-weight: 700; font-size: 27px; fill: #132656; }
+    .label { font-size: 20px; font-weight: 700; fill: #132656; }
+    .code { font-size: 17px; font-family: 'DejaVu Sans Mono', monospace; fill: #132656; }
+    .note { font-size: 16px; fill: #2246b8; font-weight: 600; }
+    .tag { font-size: 15px; letter-spacing: 1.5px; font-weight: 700; fill: #2246b8; }
+  </style>
+  <rect width="1200" height="778" fill="#e6ecf5"/>
+  <text x="40" y="52" class="heading">How a claim reaches the page</text>
+  <text x="1055" y="51" class="tag" text-anchor="middle">READ OPERATIONS</text>
+  <text x="269" y="91" class="label">Claim lists</text>
+  <text x="732" y="91" class="label">Claim detail</text>
+  <text x="36" y="180" class="tag">APPLICATION</text>
+  <rect x="245" y="111" width="450" height="124" rx="8" fill="#fff"/>
+  <path d="M245 119q0 -8 8 -8h434q8 0 8 8Z" fill="#f8d970"/>
+  <text x="263" y="151" class="code">ListMyClaims  ·  ListPendingReviews</text>
+  <text x="263" y="185">Filter by claimant, or require a manager</text>
+  <text x="263" y="211">and exclude that manager’s own claims.</text>
+  <path d="M470 241v38" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M463 277h14l-7 10Z" fill="#2246b8"/>
+  <rect x="711" y="111" width="450" height="124" rx="8" fill="#fff"/>
+  <path d="M711 119q0 -8 8 -8h434q8 0 8 8Z" fill="#f8d970"/>
+  <text x="729" y="151" class="code">GetClaimDetails</text>
+  <text x="729" y="185">Staff can see their own claims. Managers</text>
+  <text x="729" y="211">can see any claim.</text>
+  <path d="M936 241v38" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M929 277h14l-7 10Z" fill="#2246b8"/>
+  <text x="36" y="362" class="tag">DATABASE ADAPTER</text>
+  <rect x="245" y="293" width="450" height="124" rx="8" fill="#fff"/>
+  <path d="M245 301q0 -8 8 -8h434q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="263" y="333" class="code">ClaimSummary</text>
+  <text x="263" y="367">Project each row into a summary. Count</text>
+  <text x="263" y="393">the expenses from the stored JSON.</text>
+  <path d="M470 423v38" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M463 459h14l-7 10Z" fill="#2246b8"/>
+  <rect x="711" y="293" width="450" height="124" rx="8" fill="#fff"/>
+  <path d="M711 301q0 -8 8 -8h434q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="729" y="333" class="code">NamedClaim</text>
+  <text x="729" y="367">Filter by scope before loading the row. Restore</text>
+  <text x="729" y="393">the claim and include the display names.</text>
+  <path d="M936 423v38" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M929 459h14l-7 10Z" fill="#2246b8"/>
+  <text x="36" y="528.5" class="tag">APPLICATION</text>
+  <rect x="245" y="475" width="450" height="93" rx="8" fill="#fff"/>
+  <path d="M245 483q0 -8 8 -8h434q8 0 8 8Z" fill="#f8d970"/>
+  <text x="263" y="515" class="code">List of summaries</text>
+  <text x="263" y="549">Return the ordered list to the handler.</text>
+  <path d="M470 574v38" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M463 610h14l-7 10Z" fill="#2246b8"/>
+  <rect x="711" y="475" width="450" height="93" rx="8" fill="#fff"/>
+  <path d="M711 483q0 -8 8 -8h434q8 0 8 8Z" fill="#f8d970"/>
+  <text x="729" y="515" class="code">ClaimDetailsReadModel</text>
+  <text x="729" y="549">For pending claims, evaluate reviewable_by.</text>
+  <path d="M936 574v38" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M929 610h14l-7 10Z" fill="#2246b8"/>
+  <text x="36" y="695" class="tag">HTTP / INERTIA</text>
+  <rect x="245" y="626" width="450" height="124" rx="8" fill="#fff"/>
+  <path d="M245 634q0 -8 8 -8h434q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="263" y="666" class="code">ClaimSummaryView</text>
+  <text x="263" y="700">Render the employee list or review queue.</text>
+  <text x="263" y="726">Staff receive 403 for the queue.</text>
+  <rect x="711" y="626" width="450" height="124" rx="8" fill="#fff"/>
+  <path d="M711 634q0 -8 8 -8h434q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="729" y="666" class="code">ClaimPage  +  canReview</text>
+  <text x="729" y="700">Map the expenses, reasons and decision.</text>
+  <text x="729" y="726">Missing and out-of-scope claims return 404.</text>
+</svg>

@@ -1,0 +1,45 @@
+[workspace]
+members = ["crates/domain", "crates/application"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+publish = false
+
+[workspace.dependencies]
+application = { path = "crates/application" }
+async-trait = "0.1"
+domain = { path = "crates/domain" }
+# Same major version as the one that `laravel::time` re-exports, so timestamps cross the boundary without conversion.
+jiff = "1"
+thiserror = "2"
+
+[package]
+name = "expense-claims"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+# Laravel expects the application library to be called `app`.
+[lib]
+name = "app"
+
+[dependencies]
+application.workspace = true
+async-trait.workspace = true
+domain.workspace = true
+laravel-rust = { version = "0.5", features = ["database-sqlite"] }
+mimalloc = "0.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror.workspace = true
+tokio = { version = "1", features = ["macros"] }
+tracing = "0.1"
+
+# Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false

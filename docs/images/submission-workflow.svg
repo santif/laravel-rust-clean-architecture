@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="552" viewBox="0 0 1200 552" role="img" aria-labelledby="title desc">
+  <title id="title">Submitting an expense claim</title>
+  <desc id="desc">Validation returns either a typed claim or one or more errors. The HTTP layer formats the messages. The application values valid expenses, assesses the claim and saves it in a transaction.</desc>
+  <style>
+    text { font-family: Inter, Arial, sans-serif; font-size: 18px; fill: #344971; }
+    .heading { font-weight: 700; font-size: 27px; fill: #132656; }
+    .label { font-size: 20px; font-weight: 700; fill: #132656; }
+    .code { font-size: 17px; font-family: 'DejaVu Sans Mono', monospace; fill: #132656; }
+    .note { font-size: 16px; fill: #2246b8; font-weight: 600; }
+    .tag { font-size: 15px; letter-spacing: 1.5px; font-weight: 700; fill: #2246b8; }
+  </style>
+  <rect width="1200" height="552" fill="#e6ecf5"/>
+  <text x="40" y="52" class="heading">Submission workflow</text>
+  <text x="1088" y="51" class="tag" text-anchor="middle">COMMAND</text>
+  <rect x="40" y="82" width="238" height="163" rx="8" fill="#fff"/>
+  <path d="M40 90q0 -8 8 -8h222q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="57" y="121" class="tag">01   /   INPUT</text>
+  <text x="57" y="157" class="code">UnvalidatedClaim</text>
+  <text x="57" y="194">Raw form fields</text>
+  <text x="57" y="218">and claimant ID</text>
+  <path d="M286 162h33" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M316 155v14l10 -7Z" fill="#2246b8"/>
+  <rect x="334" y="82" width="238" height="163" rx="8" fill="#fff"/>
+  <path d="M334 90q0 -8 8 -8h222q8 0 8 8Z" fill="#9ee1c3"/>
+  <text x="351" y="121" class="tag">02   /   VALIDATE</text>
+  <text x="351" y="157" class="code">ValidatedClaim</text>
+  <text x="351" y="194">Typed expenses</text>
+  <text x="351" y="218">and a valid title</text>
+  <path d="M580 162h33" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M610 155v14l10 -7Z" fill="#2246b8"/>
+  <rect x="628" y="82" width="238" height="163" rx="8" fill="#fff"/>
+  <path d="M628 90q0 -8 8 -8h222q8 0 8 8Z" fill="#9ee1c3"/>
+  <text x="645" y="121" class="tag">03   /   VALUE</text>
+  <text x="645" y="157" class="code">ValuedClaim</text>
+  <text x="645" y="194">Euro value and rate</text>
+  <text x="645" y="218">for each expense</text>
+  <path d="M874 162h33" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M904 155v14l10 -7Z" fill="#2246b8"/>
+  <rect x="922" y="82" width="238" height="163" rx="8" fill="#fff"/>
+  <path d="M922 90q0 -8 8 -8h222q8 0 8 8Z" fill="#9ee1c3"/>
+  <text x="939" y="121" class="tag">04   /   ASSESS</text>
+  <text x="939" y="157" class="code">Claim + events</text>
+  <text x="939" y="194">Approved or pending</text>
+  <text x="939" y="218">manager review</text>
+  <path d="M453 251v34" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M446 283h14l-7 10Z" fill="#2246b8"/>
+  <text x="470" y="278" class="note">Invalid input</text>
+  <path d="M1041 251v34" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M1034 283h14l-7 10Z" fill="#2246b8"/>
+  <text x="1022" y="278" class="note" text-anchor="end">Assessed claim</text>
+  <rect x="40" y="300" width="532" height="215" rx="8" fill="#fff"/>
+  <path d="M40 308q0 -8 8 -8h516q8 0 8 8Z" fill="#f8d970"/>
+  <rect x="600" y="300" width="560" height="215" rx="8" fill="#fff"/>
+  <path d="M600 308q0 -8 8 -8h544q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="64" y="345" class="code">NonEmpty&lt;ValidationError&gt;</text>
+  <text x="64" y="383">Each error identifies a location and a kind.</text>
+  <text x="64" y="414">The HTTP layer maps them to a form field</text>
+  <text x="64" y="445">and its message. The workflow stops before</text>
+  <text x="64" y="476">any exchange rate lookup or database write.</text>
+  <text x="624" y="345" class="code">ClaimStore::add</text>
+  <text x="624" y="383">The adapter inserts the claim and publishes events.</text>
+  <text x="624" y="414">An automatic approval triggers a reimbursement</text>
+  <text x="624" y="445">in the same transaction. A pending claim waits</text>
+  <text x="624" y="476">for a separate review.</text>
+</svg>
