@@ -80,15 +80,23 @@ const baselineCommands = lines('tests/baseline/mod.rs', input);
 const baselineQueries = lines('tests/baseline/reads.rs');
 
 const sum = (values) => values.reduce((total, n) => total + n, 0);
-const row = (label, writes, reads) => `| ${label} | ${writes} | ${reads} | ${writes + reads} |`;
+const line = (label, ...cells) =>
+    label.padEnd(16) + cells.map((cell, i) => '  ' + String(cell).padStart([8, 7, 5][i])).join('');
+const row = (label, writes, reads) => line(label, writes, reads, writes + reads);
 const ratio = (a, b) => (a / b).toFixed(2) + '×';
 const table = [
-    '| Rust source | Commands | Queries | Total |',
-    '| --- | ---: | ---: | ---: |',
+    line('Rust source', 'Commands', 'Queries', 'Total'),
     ...['Domain', 'Application', 'Infrastructure', 'HTTP'].map((name, i) => row(name, commands[i], queries[i])),
-    row('**Layered**', sum(commands), sum(queries)),
-    row('**Direct handlers**', baselineCommands, baselineQueries),
-    `| Layered / direct | ${ratio(sum(commands), baselineCommands)} | ${ratio(sum(queries), baselineQueries)} | ${ratio(sum(commands) + sum(queries), baselineCommands + baselineQueries)} |`,
+    '',
+    row('Layered', sum(commands), sum(queries)),
+    row('Direct handlers', baselineCommands, baselineQueries),
+    '',
+    line(
+        'Layered / direct',
+        ratio(sum(commands), baselineCommands),
+        ratio(sum(queries), baselineQueries),
+        ratio(sum(commands) + sum(queries), baselineCommands + baselineQueries),
+    ),
 ].join('\n');
 console.log(table);
 if (process.argv.includes('--check') && !source('docs/clean-architecture-in-laravel-rust.md').includes(table)) {
