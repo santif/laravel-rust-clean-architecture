@@ -42,17 +42,22 @@ An expense dated 91 days ago prevents submission. A missing receipt leaves the e
 
 ### Values and constraints
 
-The workflow receives a claim title as a string. Once the title meets the length and content requirements, the rest of the workflow can use a `Title`.
+A claim title and an expense description can both contain the word “Taxi”. The workflow gives each a distinct type.
 
 ```rust
-/// Trimmed text with at least one and at most `MAX` characters.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Text<const MAX: usize>(String);
+struct Text<const MAX: usize>(String);
 
-pub type Title = Text<80>;
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Title(Text<80>);
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Description(Text<120>);
 ```
 
-The field is private. [`Text::parse`](../crates/domain/src/text.rs) trims the input, rejects an empty string and checks the maximum length. Expense descriptions use `Text<120>` and receipt numbers use `Text<40>`. The length is part of the type. Two aliases for `Text<80>` would be interchangeable, even if they represented different business concepts.
+Each newtype wraps a private `Text` value. [`Text::parse`](../crates/domain/src/text.rs) trims the input, rejects blank strings and checks the character limit. `ReceiptNumber` and `RejectionReason` use the same parser with limits of 40 and 500 characters.
+
+Even if both limits were 80 characters, passing a `Description` to a function that expects a `Title` would still fail to compile. Rust distinguishes the two structs regardless of the type they wrap.
 
 [`Money`](../crates/domain/src/money.rs) represents an amount in its original currency. `Euros` represents an amount in the reimbursement currency. Both store integer cents, but the compiler rejects a direct comparison between a `Money` value and a policy threshold expressed in `Euros`. Selecting the correct exchange rate remains a runtime operation.
 
@@ -520,13 +525,13 @@ Run `node scripts/count-claim-lines.mjs` from the repository root to reproduce t
 
 | Rust source | Commands | Queries | Total |
 | --- | ---: | ---: | ---: |
-| Domain | 639 | 0 | 639 |
+| Domain | 690 | 0 | 690 |
 | Application | 128 | 132 | 260 |
 | Infrastructure | 348 | 81 | 429 |
 | HTTP | 160 | 134 | 294 |
-| **Layered** | 1275 | 347 | 1622 |
+| **Layered** | 1326 | 347 | 1673 |
 | **Direct handlers** | 211 | 85 | 296 |
-| Layered / direct | 6.04× | 4.08× | 5.48× |
+| Layered / direct | 6.28× | 4.08× | 5.65× |
 
 The count includes attributes, braces and the direct handlers in `tests/baseline`. It excludes blank lines, comment lines, imports, re-exports, module declarations, routes and tests. Authentication, ORM records, JSON types, event listeners and exchange rate providers are common to both implementations. The script excludes them along with the registration of the rate provider.
 
@@ -542,7 +547,7 @@ The compiler rejects an `ApprovedClaim` passed to `approve` because the function
 
 The version check determines which of two competing decisions takes effect. The transaction and the unique constraint on `claim_id` tie each successful approval to exactly one reimbursement. A rejection can reach the database even when the notification never reaches the queue.
 
-The layered implementation contains 5.48 times as many lines as the direct handlers. The two implementations also differ in their domain types, workflows, query models and mappings, so the counts cannot isolate the cost of separating the crates. A more specific comparison would keep those elements intact and move them into a single Laravel crate.
+The layered implementation contains 5.65 times as many lines as the direct handlers. The two implementations also differ in their domain types, workflows, query models and mappings, so the counts cannot isolate the cost of separating the crates. A more specific comparison would keep those elements intact and move them into a single Laravel crate.
 
 ## References
 

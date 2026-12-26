@@ -7,8 +7,8 @@ use app::infrastructure::users::User;
 use application::queries::{ClaimQueries, ClaimScope};
 use application::{ClaimStore, ExchangeRates, SaveError, Stored};
 use domain::{
-    Approval, ApprovedClaim, Category, Claim, ClaimDetails, ClaimEvent, Currency, EmployeeId, Euros, Expense, Money,
-    NonEmpty, PendingClaim, Rate, RejectedClaim, ReviewReason, Text, ValuedExpense,
+    Approval, ApprovedClaim, Category, Claim, ClaimDetails, ClaimEvent, Currency, Description, EmployeeId, Euros,
+    Expense, Money, NonEmpty, PendingClaim, Rate, RejectedClaim, RejectionReason, ReviewReason, Title, ValuedExpense,
 };
 use laravel::db;
 use laravel::http::client;
@@ -22,7 +22,7 @@ fn at(time: &str) -> Timestamp {
 
 fn details(claimant: &User) -> ClaimDetails {
     let expense = Expense {
-        description: Text::parse("Hotel").unwrap(),
+        description: Description::parse("Hotel").unwrap(),
         category: Category::Lodging,
         amount: Money::new(54_000, Currency::Usd).unwrap(),
         incurred_on: "2026-12-20".parse().unwrap(),
@@ -35,7 +35,7 @@ fn details(claimant: &User) -> ClaimDetails {
 
     ClaimDetails::restore(
         claimant.employee().id,
-        Text::parse("Visit").unwrap(),
+        Title::parse("Visit").unwrap(),
         at("2026-12-21T09:00:00Z"),
         expenses,
     )
@@ -71,7 +71,7 @@ async fn a_failure_after_the_commit_does_not_hide_that_the_claim_was_saved() {
     let id = DatabaseClaims.add(&claim, &[]).await.unwrap();
     db::query!("drop table jobs").statement().await.unwrap();
 
-    let explanation: domain::RejectionReason = Text::parse("Book through the agency.").unwrap();
+    let explanation = RejectionReason::parse("Book through the agency.").unwrap();
     let rejected = RejectedClaim::restore(
         details(&ana),
         reasons(),
@@ -107,7 +107,7 @@ async fn every_state_survives_the_round_trip(app: Application) {
     let (ana, marta) = people().await;
     let now = at("2026-12-25T10:00:00Z");
     let reviewer = marta.employee().id;
-    let explanation = Text::parse("Book through the agency.").unwrap();
+    let explanation = RejectionReason::parse("Book through the agency.").unwrap();
 
     for claim in [
         Claim::PendingReview(PendingClaim::restore(details(&ana), reasons())),

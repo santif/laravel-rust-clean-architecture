@@ -1,7 +1,7 @@
 use domain::{
     Approval, Claim, ClaimEvent, Currency, EmployeeId, Euros, ExpenseField, MissingRate, NonEmpty, Policy, Rate, Rates,
-    ReviewReason, UnvalidatedClaim, UnvalidatedExpense, ValidationError, ValidationErrorKind, ValidationLocation,
-    assess, validate, value,
+    ReceiptNumber, ReviewReason, UnvalidatedClaim, UnvalidatedExpense, ValidationError, ValidationErrorKind,
+    ValidationLocation, assess, validate, value,
 };
 use jiff::Timestamp;
 use jiff::civil::{Date, date};
@@ -158,6 +158,19 @@ fn title_and_description_limits_count_characters_after_trimming() {
                 kind: ValidationErrorKind::TooLong { max: 120 },
             },
         ]
+    );
+}
+
+#[test]
+fn receipt_numbers_are_trimmed_and_limited_to_40_characters() {
+    let number = "é".repeat(40);
+    let parsed = ReceiptNumber::parse(&format!(" {number} ")).unwrap();
+    assert_eq!(parsed.as_str(), number);
+    assert_eq!(parsed.to_string(), number);
+    assert_eq!(ReceiptNumber::parse("  "), Err(ValidationErrorKind::Blank));
+    assert_eq!(
+        ReceiptNumber::parse(&"é".repeat(41)),
+        Err(ValidationErrorKind::TooLong { max: 40 })
     );
 }
 

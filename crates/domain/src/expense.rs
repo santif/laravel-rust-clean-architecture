@@ -1,9 +1,6 @@
 use jiff::civil::Date;
 
-use crate::{Euros, Money, Rate, Text, ValidationErrorKind};
-
-pub type Description = Text<120>;
-pub type ReceiptNumber = Text<40>;
+use crate::{Description, Euros, Money, Rate, ReceiptNumber, ValidationErrorKind};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Category {

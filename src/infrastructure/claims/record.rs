@@ -4,9 +4,9 @@
 
 use application::Stored;
 use domain::{
-    Approval, ApprovedClaim, Category, Claim, ClaimDetails, ClaimId, Currency, EmployeeId, Euros, Expense, Money,
-    NonEmpty, PendingClaim, Rate, RejectedClaim, RejectionReason, ReviewReason, Text, Title, ValidationErrorKind,
-    ValuedExpense,
+    Approval, ApprovedClaim, Category, Claim, ClaimDetails, ClaimId, Currency, Description, EmployeeId, Euros, Expense,
+    Money, NonEmpty, PendingClaim, Rate, ReceiptNumber, RejectedClaim, RejectionReason, ReviewReason, Title,
+    ValidationErrorKind, ValuedExpense,
 };
 use laravel::db;
 use laravel::model::{BelongsTo, Fill, model};
@@ -244,11 +244,11 @@ impl From<&ValuedExpense> for ExpenseJson {
 
 fn to_expense(json: &ExpenseJson) -> Result<ValuedExpense, Defect> {
     let expense = Expense {
-        description: Text::parse(&json.description)?,
+        description: Description::parse(&json.description)?,
         category: Category::parse(&json.category)?,
         amount: Money::new(json.amount_cents, Currency::parse(&json.currency)?)?,
         incurred_on: json.incurred_on,
-        receipt: json.receipt.as_deref().map(Text::parse).transpose()?,
+        receipt: json.receipt.as_deref().map(ReceiptNumber::parse).transpose()?,
     };
     let rate = Rate::from_millionths(json.rate_millionths).ok_or(Defect::Rate)?;
 
