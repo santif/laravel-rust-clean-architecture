@@ -45,6 +45,7 @@ An expense dated 91 days ago prevents submission. A missing receipt leaves the e
 A claim title and an expense description can both contain the word “Taxi”. The workflow gives each a distinct type.
 
 ```rust
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct Text<const MAX: usize>(String);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
