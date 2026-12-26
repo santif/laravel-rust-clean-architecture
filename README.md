@@ -1,6 +1,6 @@
 # Clean Architecture in Laravel Rust
 
-An expense claims application for the article [Clean Architecture and Functional Domain-Driven Design in Laravel Rust](docs/clean-architecture-in-laravel-rust.md). Employees submit expenses in four currencies. The application converts them to euros and checks the total and receipts to determine whether a manager needs to review the claim.
+An expense claims application for the article [Laravel Rust | Clean Architecture and Functional Domain-Driven Design](https://medium.com/@santif/laravel-rust-clean-architecture-and-functional-domain-driven-design-d72d419b5014). Employees submit expenses in four currencies. The application converts them to euros and checks the total and receipts to determine whether a manager needs to review the claim.
 
 Running the application starts the layered implementation. The HTTP tests also exercise a baseline that implements the same three commands and three queries directly in Laravel handlers.
 
