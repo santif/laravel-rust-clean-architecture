@@ -19,9 +19,7 @@
 
 use jiff::Timestamp;
 
-use crate::{Approval, ApprovedClaim, ClaimEvent, Employee, PendingClaim, RejectedClaim, Role, Text};
-
-pub type RejectionReason = Text<500>;
+use crate::{Approval, ApprovedClaim, ClaimEvent, Employee, PendingClaim, RejectedClaim, RejectionReason, Role};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReviewRefused {

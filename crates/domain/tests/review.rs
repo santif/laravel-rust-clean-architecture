@@ -1,7 +1,7 @@
 use domain::{
-    Approval, Category, ClaimDetails, ClaimEvent, Currency, Employee, EmployeeId, Euros, Expense, Money, NonEmpty,
-    PendingClaim, Rate, RejectionReason, ReviewReason, ReviewRefused, Role, Text, ValidationErrorKind, ValuedExpense,
-    approve, reject,
+    Approval, Category, ClaimDetails, ClaimEvent, Currency, Description, Employee, EmployeeId, Euros, Expense, Money,
+    NonEmpty, PendingClaim, Rate, RejectionReason, ReviewReason, ReviewRefused, Role, Title, ValidationErrorKind,
+    ValuedExpense, approve, reject,
 };
 use jiff::Timestamp;
 use jiff::civil::date;
@@ -27,7 +27,7 @@ fn reasons() -> NonEmpty<ReviewReason> {
 
 fn pending() -> PendingClaim {
     let hotel = Expense {
-        description: Text::parse("Hotel").unwrap(),
+        description: Description::parse("Hotel").unwrap(),
         category: Category::Lodging,
         amount: Money::new(40_000, Currency::Eur).unwrap(),
         incurred_on: date(2026, 12, 20),
@@ -35,7 +35,7 @@ fn pending() -> PendingClaim {
     };
     let details = ClaimDetails::restore(
         CLAIMANT,
-        Text::parse("Customer visit").unwrap(),
+        Title::parse("Customer visit").unwrap(),
         at("2026-12-21T09:00:00Z"),
         NonEmpty::new(ValuedExpense::new(hotel, Rate::PARITY), vec![]),
     );
@@ -117,6 +117,11 @@ fn only_managers_review_and_never_their_own_claims() {
 
 #[test]
 fn a_rejection_needs_an_explanation() {
+    let reason = "é".repeat(500);
+    let parsed = RejectionReason::parse(&format!(" {reason} ")).unwrap();
+    assert_eq!(parsed.as_str(), reason);
+    assert_eq!(parsed.to_string(), reason);
+
     assert_eq!(RejectionReason::parse(" \n "), Err(ValidationErrorKind::Blank));
     assert_eq!(
         RejectionReason::parse(&"x".repeat(501)),

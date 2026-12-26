@@ -16,12 +16,12 @@ pub use claim::{
     Approval, ApprovedClaim, Claim, ClaimDetails, ClaimEvent, ClaimId, PendingClaim, RejectedClaim, ReviewReason,
 };
 pub use employee::{Employee, EmployeeId, Role};
-pub use expense::{Category, Description, Expense, ReceiptNumber, ValuedExpense};
+pub use expense::{Category, Expense, ValuedExpense};
 pub use money::{Currency, Euros, Money, Rate, Rates};
 pub use policy::Policy;
-pub use review::{RejectionReason, ReviewRefused, approve, reject};
+pub use review::{ReviewRefused, approve, reject};
 pub use submission::{
     MissingRate, UnvalidatedClaim, UnvalidatedExpense, ValidatedClaim, ValuedClaim, assess, validate, value,
 };
-pub use text::{Text, Title};
+pub use text::{Description, ReceiptNumber, RejectionReason, Title};
 pub use validation::{ExpenseField, NonEmpty, ValidationError, ValidationErrorKind, ValidationLocation};
