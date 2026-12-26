@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="552" viewBox="0 0 1200 552" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="562" viewBox="0 0 1200 562" role="img" aria-labelledby="title desc">
   <title id="title">Submitting an expense claim</title>
-  <desc id="desc">Validation returns either a typed claim or one or more errors. The HTTP layer formats the messages. The application values valid expenses, assesses the claim and saves it in a transaction.</desc>
+  <desc id="desc">Validation returns either a typed claim or one or more errors. The HTTP layer formats the messages. The application values valid expenses, assesses the claim and saves it in a transaction. A missing exchange rate stops the submission before assessment.</desc>
   <style>
     text { font-family: Inter, Arial, sans-serif; font-size: 18px; fill: #344971; }
     .heading { font-weight: 700; font-size: 27px; fill: #132656; }
@@ -9,7 +9,7 @@
     .note { font-size: 16px; fill: #2246b8; font-weight: 600; }
     .tag { font-size: 15px; letter-spacing: 1.5px; font-weight: 700; fill: #2246b8; }
   </style>
-  <rect width="1200" height="552" fill="#e6ecf5"/>
+  <rect width="1200" height="562" fill="#e6ecf5"/>
   <text x="40" y="52" class="heading">Submission workflow</text>
   <text x="1088" y="51" class="tag" text-anchor="middle">COMMAND</text>
   <rect x="40" y="82" width="238" height="163" rx="8" fill="#fff"/>
@@ -42,24 +42,36 @@
   <text x="939" y="157" class="code">Claim + events</text>
   <text x="939" y="194">Approved or pending</text>
   <text x="939" y="218">manager review</text>
-  <path d="M453 251v34" stroke="#2246b8" stroke-width="2.5"/>
-  <path d="M446 283h14l-7 10Z" fill="#2246b8"/>
-  <text x="470" y="278" class="note">Invalid input</text>
+  <path d="M400 251v34" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M393 283h14l-7 10Z" fill="#2246b8"/>
+  <text x="417" y="278" class="note">Invalid input</text>
+  <path d="M694 251v34" stroke="#2246b8" stroke-width="2.5"/>
+  <path d="M687 283h14l-7 10Z" fill="#2246b8"/>
+  <text x="711" y="278" class="note">No exchange rate</text>
   <path d="M1041 251v34" stroke="#2246b8" stroke-width="2.5"/>
   <path d="M1034 283h14l-7 10Z" fill="#2246b8"/>
   <text x="1022" y="278" class="note" text-anchor="end">Assessed claim</text>
-  <rect x="40" y="300" width="532" height="215" rx="8" fill="#fff"/>
-  <path d="M40 308q0 -8 8 -8h516q8 0 8 8Z" fill="#f8d970"/>
-  <rect x="600" y="300" width="560" height="215" rx="8" fill="#fff"/>
-  <path d="M600 308q0 -8 8 -8h544q8 0 8 8Z" fill="#b7ccff"/>
-  <text x="64" y="345" class="code">NonEmpty&lt;ValidationError&gt;</text>
-  <text x="64" y="383">Each error identifies a location and a kind.</text>
-  <text x="64" y="414">The HTTP layer maps them to a form field</text>
-  <text x="64" y="445">and its message. The workflow stops before</text>
-  <text x="64" y="476">any exchange rate lookup or database write.</text>
-  <text x="624" y="345" class="code">ClaimStore::add</text>
-  <text x="624" y="383">The adapter inserts the claim and publishes events.</text>
-  <text x="624" y="414">An automatic approval triggers a reimbursement</text>
-  <text x="624" y="445">in the same transaction. A pending claim waits</text>
-  <text x="624" y="476">for a separate review.</text>
+  <rect x="40" y="300" width="418" height="225" rx="8" fill="#fff"/>
+  <path d="M40 308q0 -8 8 -8h402q8 0 8 8Z" fill="#f8d970"/>
+  <rect x="482" y="300" width="327" height="225" rx="8" fill="#fff"/>
+  <path d="M482 308q0 -8 8 -8h311q8 0 8 8Z" fill="#f8d970"/>
+  <rect x="833" y="300" width="327" height="225" rx="8" fill="#fff"/>
+  <path d="M833 308q0 -8 8 -8h311q8 0 8 8Z" fill="#b7ccff"/>
+  <text x="62" y="345" class="code">NonEmpty&lt;ValidationError&gt;</text>
+  <text x="62" y="383">Each error identifies a location and a kind.</text>
+  <text x="62" y="414">The HTTP layer maps them to a form field</text>
+  <text x="62" y="445">and its message. The workflow stops before</text>
+  <text x="62" y="476">any exchange rate lookup or database write.</text>
+  <text x="504" y="345" class="code">RatesUnavailable</text>
+  <text x="504" y="371" class="code">MissingRate</text>
+  <text x="504" y="409">The HTTP layer logs the failure</text>
+  <text x="504" y="440">and returns a message for the</text>
+  <text x="504" y="471">whole form. The workflow stops</text>
+  <text x="504" y="502">before any database write.</text>
+  <text x="855" y="345" class="code">ClaimStore::add</text>
+  <text x="855" y="383">The adapter inserts the claim</text>
+  <text x="855" y="414">and publishes events. Automatic</text>
+  <text x="855" y="445">approval adds a reimbursement</text>
+  <text x="855" y="476">in the same transaction.</text>
+  <text x="855" y="507">A pending claim waits for review.</text>
 </svg>
