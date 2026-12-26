@@ -6,7 +6,7 @@ This article examines how Clean Architecture and functional domain-driven design
 
 The [example application](https://github.com/santif/laravel-rust-clean-architecture/blob/main/README.md) handles expense claims. The analysis follows a claim from validation to persistence and examines how much of the domain model the list and detail pages need. It then compares two implementations of submission, approval, rejection and three queries. The running application uses separate Rust crates for the domain and the use cases. The [direct Laravel handlers](https://github.com/santif/laravel-rust-clean-architecture/blob/main/tests/baseline/mod.rs) used as a baseline run only in the HTTP tests.
 
-The examples use Laravel Rust 0.5.0, a [beta release](https://laravel.com/rust/docs).
+Laravel Rust is a full-stack web framework built on Axum and Tokio. The examples use version 0.5.0, a [beta release](https://laravel.com/rust/docs). The pages are React components served through [Inertia](https://laravel.com/inertia), which passes the data from each handler to its page as props.
 
 ## Architecture and dependencies
 
@@ -133,7 +133,7 @@ The [`#[non_exhaustive]` attribute](https://doc.rust-lang.org/reference/attribut
 
 `ValidatedClaim` and `ValuedClaim` describe intermediate results during submission. Neither corresponds to a status in the database. The initial write records the claim as pending or approved. A manager can later approve or reject a pending claim.
 
-![Validation returns a typed claim or a list of errors for the HTTP layer. Valid claims proceed to valuation, assessment and persistence.](images/submission-workflow.png)
+![Validation returns a typed claim or a list of errors for the HTTP layer. Valid claims proceed to valuation, assessment and persistence. A missing exchange rate stops the submission before assessment.](images/submission-workflow.png)
 
 *[From raw input to a stored claim](https://github.com/santif/laravel-rust-clean-architecture/blob/main/docs/images/submission-workflow.png)*
 
@@ -150,7 +150,10 @@ pub fn validate(
     // ...
 }
 
-pub fn value(claim: ValidatedClaim, rates: &Rates) -> Result<ValuedClaim, MissingRate> {
+pub fn value(
+    claim: ValidatedClaim,
+    rates: &Rates,
+) -> Result<ValuedClaim, MissingRate> {
     // ...
 }
 
@@ -210,7 +213,10 @@ At USD 1.08 per euro, two expenses of USD 135.07 and USD 134.94 convert to €12
 ```rust
 // crates/domain/src/submission.rs
 
-fn review_reasons(details: &ClaimDetails, policy: &Policy) -> Vec<ReviewReason> {
+fn review_reasons(
+    details: &ClaimDetails,
+    policy: &Policy,
+) -> Vec<ReviewReason> {
     let limit = policy.auto_approval_limit;
     let above_limit = (details.total > limit)
         .then_some(ReviewReason::AboveAutoApprovalLimit { limit });
@@ -291,7 +297,10 @@ pub trait ClaimStore: Send + Sync {
         events: &[ClaimEvent],
     ) -> Result<ClaimId, PortFailure>;
 
-    async fn find(&self, id: ClaimId) -> Result<Option<Stored<Claim>>, PortFailure>;
+    async fn find(
+        &self,
+        id: ClaimId,
+    ) -> Result<Option<Stored<Claim>>, PortFailure>;
 
     async fn save(
         &self,
@@ -345,13 +354,25 @@ The [Laravel model](https://github.com/santif/laravel-rust-clean-architecture/bl
 ```rust
 // src/infrastructure/claims/record.rs
 
-match (record.status, reasons, reviewer, record.decided_at, &record.explanation) {
+match (
+    record.status,
+    reasons,
+    reviewer,
+    record.decided_at,
+    &record.explanation,
+) {
     (StatusColumn::PendingReview, Some(reasons), None, None, None) => {
-        Ok(Claim::PendingReview(PendingClaim::restore(details, reasons)))
+        Ok(Claim::PendingReview(PendingClaim::restore(
+            details, reasons,
+        )))
     }
-    (StatusColumn::Approved, None, None, Some(at), None) => Ok(Claim::Approved(
-        ApprovedClaim::restore(details, Approval::WithinPolicy, at),
-    )),
+    (StatusColumn::Approved, None, None, Some(at), None) => Ok(
+        Claim::Approved(ApprovedClaim::restore(
+            details,
+            Approval::WithinPolicy,
+            at,
+        )),
+    ),
     // ...
     _ => Err(Defect::Columns),
 }
@@ -373,7 +394,13 @@ let saved = commit(async || {
         .filter(ClaimRecord::id.eq(claim.id.0))
         .filter(ClaimRecord::version.eq(claim.version));
 
-    if update!(same_version { version: claim.version + 1, ..columns }).await? == 0 {
+    if update!(same_version {
+        version: claim.version + 1,
+        ..columns
+    })
+    .await?
+        == 0
+    {
         return Ok(false);
     }
 
@@ -397,14 +424,18 @@ Inside the transaction, [`publish`](https://github.com/santif/laravel-rust-clean
 // src/infrastructure/events.rs
 
 #[listener(at_dispatch)]
-pub async fn request_reimbursement(event: Event<ClaimApproved>) -> laravel::Result<()> {
+pub async fn request_reimbursement(
+    event: Event<ClaimApproved>,
+) -> laravel::Result<()> {
     // ...
 }
 
 // ...
 
 #[listener(queued)]
-pub async fn notify_rejection(event: Event<ClaimRejected>) -> laravel::Result<()> {
+pub async fn notify_rejection(
+    event: Event<ClaimRejected>,
+) -> laravel::Result<()> {
     // ...
 }
 ```
@@ -466,7 +497,9 @@ let Stored { id, version, state } = self.claims
 
 match state {
     Claim::PendingReview(state) => Ok(Stored { id, version, state }),
-    Claim::Approved(_) | Claim::Rejected(_) => Err(ReviewClaimError::NotPending),
+    Claim::Approved(_) | Claim::Rejected(_) => Err(
+        ReviewClaimError::NotPending,
+    ),
 }
 ```
 
@@ -511,7 +544,11 @@ let scope = match viewer.role {
     Role::Staff => ClaimScope::OwnedBy(viewer.id),
     Role::Manager => ClaimScope::All,
 };
-let row = self.queries.details(id, scope).await?.ok_or(QueryError::NotFound)?;
+let row = self
+    .queries
+    .details(id, scope)
+    .await?
+    .ok_or(QueryError::NotFound)?;
 ```
 
 The adapter applies the owner filter in SQL before reconstructing the claim. Missing and out-of-scope rows both yield `None` and a 404 response. The use case checks the owner again for any row returned under `OwnedBy`.
@@ -525,7 +562,10 @@ The [detail handler](https://github.com/santif/laravel-rust-clean-architecture/b
 ```rust
 // src/http/handlers/claims.rs
 
-let details = get.handle(ClaimId(id), user.employee()).await.map_err(errors::query)?;
+let details = get
+    .handle(ClaimId(id), user.employee())
+    .await
+    .map_err(errors::query)?;
 head::merge(Head::new().title(&details.summary.title));
 let can_review = details.can_review;
 let page = ClaimPage::from(details);
@@ -566,6 +606,8 @@ The [baseline queries](https://github.com/santif/laravel-rust-clean-architecture
 
 **[Queue failure](https://github.com/santif/laravel-rust-clean-architecture/blob/main/tests/claims.rs).** The test removes the `jobs` table before a manager rejects a claim. Both implementations commit the rejection. The layered handler redirects the manager to the claim. The baseline propagates the error from `db::transaction` and returns HTTP 500.
 
+The first and third differences do not depend on the layers. The direct handlers could compare the stored total with the expenses and use a helper like `commit`, which takes 17 lines. The second comes from dividing the rules between validation attributes and the handler.
+
 ### Code size
 
 The line counts correspond to [commit 872d7f4](https://github.com/santif/laravel-rust-clean-architecture/tree/872d7f457ab33c175964692e4d0f92328b82e179). To reproduce them, check out that revision and run `node scripts/count-claim-lines.mjs` from the repository root. The [script](https://github.com/santif/laravel-rust-clean-architecture/blob/main/scripts/count-claim-lines.mjs) counts physical lines of Rust for the six operations.
@@ -593,15 +635,22 @@ The domain and application totals include the definitions of `Currency` and `Exc
 
 ## Conclusions
 
-The compiler rejects an `ApprovedClaim` passed to `approve` because the function requires a `PendingClaim`. That check would survive a move to a single crate. What the separate domain crate adds is a restriction on dependencies. With its current manifest, the workflow cannot import Laravel’s ORM.
+The rules of the example are enforced in four places.
 
-The version check determines which of two competing decisions takes effect. The transaction and the unique constraint on `claim_id` tie each successful approval to exactly one reimbursement. A rejection can reach the database even when the notification never reaches the queue.
+- **Function signatures** — `approve` and `reject` accept only a `PendingClaim`. The compiler rejects an `ApprovedClaim` or a `RejectedClaim`.
+- **Constructors** — A `NonEmpty` value cannot be built without an element, so every pending claim has at least one reason for review.
+- **Runtime checks** — `validate` applies the limits to the input, and `reviewable_by` confirms that the reviewer is a manager and did not submit the claim.
+- **Database** — The version check determines which of two competing decisions takes effect. The transaction and the unique constraint on `claim_id` tie each successful approval to exactly one reimbursement.
+
+The notification has no equivalent guarantee. A rejection can reach the database even when the notification never reaches the queue.
+
+The check on function signatures would survive a move to a single crate. The separate domain crate adds two restrictions. With its current manifest, the workflow cannot import Laravel’s ORM, and `#[non_exhaustive]` stops other crates from building a claim state with a struct literal. The attribute has no effect inside the crate that defines the type, so a single-crate version would need private fields to keep that protection.
 
 The layered implementation contains 5.65 times as many lines as the direct handlers. The two implementations also differ in their domain types, workflows, query models and mappings, so the counts cannot isolate the cost of separating the crates. A more specific comparison would keep those elements intact and move them into a single Laravel crate.
 
 ## References
 
-- Scott Wlaschin, [*Domain Modeling Made Functional*](https://pragprog.com/titles/swdddf/domain-modeling-made-functional/), Pragmatic Bookshelf. Chapters 5–7 cover domain types and workflows, chapter 10 covers error handling and chapter 12 covers persistence.
+- Scott Wlaschin, [*Domain Modeling Made Functional*](https://pragprog.com/titles/swdddf/domain-modeling-made-functional/), Pragmatic Bookshelf. Chapters 5–7 cover domain types and workflows, chapter 9 covers the pipeline and its dependencies, chapter 10 covers error handling, chapter 11 covers serialization and DTOs, and chapter 12 covers persistence.
 - Alistair Cockburn, [Hexagonal Architecture](https://alistair.cockburn.us/hexagonal-architecture/), 2005.
 - Robert C. Martin, [The Clean Architecture](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html), 2012.
 - [Laravel Rust documentation](https://laravel.com/rust/docs), particularly the guides on the service container, events and database transactions.
